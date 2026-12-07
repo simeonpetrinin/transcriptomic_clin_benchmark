@@ -117,7 +117,7 @@ Processed data, per-fold results and summaries for all cohorts: Zenodo, [doi:10.
 
 ## Citation
 
-Petrinin S, Baev M. How Much Do Transcriptomic Data Add to Routine Clinical Prognostic Factors? A Pan-Cancer Evaluation Across Every Clinical Baseline. In preparation.
+Petrinin S, Baev M. How Much Do Transcriptomic Data Add to Routine Clinical Prognostic Factors? A Pan-Cancer Evaluation Across All Combinations of Prespecified Clinical Variables. In preparation.
 
 ## License
 
