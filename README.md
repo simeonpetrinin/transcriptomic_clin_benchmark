@@ -1,4 +1,4 @@
-# How Much Do Transcriptomic Data Add to Routine Clinical Prognostic Factors? A Pan-Cancer Evaluation Across Every Clinical Baseline
+# How Much Do Transcriptomic Data Add to Routine Clinical Prognostic Factors? A Pan-Cancer Evaluation Across All Combinations of Prespecified Clinical Variables
 
 ![Example runs](https://github.com/simeonpetrinin/transcriptomic_clin_benchmark/actions/workflows/example.yml/badge.svg) [![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.23891642.svg)](https://doi.org/10.5281/zenodo.23891642)
 
