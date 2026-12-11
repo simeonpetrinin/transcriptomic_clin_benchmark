@@ -1,5 +1,7 @@
 #Supplementary gene-count sweep: A dC, -dIBS and -dD-calibration, B genes selected, per robustness subset, 100 / 500 / all genes
 #Only cells that ran in all three settings; each dot is one subset (fold -> repeat -> mean)
+#The RNA-only model is left out: its lift is measured against no clinical model, so it is not a clinical subset
+#Failed IPF-LASSO fits (short path or solver error) that the rescue did not replace count as missing, as in the other figures
 #500 genes = the main lattice with the rescue overlaid; rescued cells have no recomputed D-calibration and are left out of that row
 #Usage, from the project root: python figure_generation/gene_sweep.py --results-dir results --out-dir figures
 import argparse, os
@@ -16,11 +18,19 @@ METRICS = [("delta_c", "ΔC-index (Uno)", "higher = RNA helps"), ("delta_ibs", "
            ("fused_n_genes", "Genes selected\n(mean per subset)", "RNA genes kept by IPF-LASSO")]
 SIGN = {"delta_ibs": -1, "delta_dcal": -1}  #flipped so that up means RNA helps, as for delta C
 PANELS = ["A", "A", "A", "B"]  #panel letter per row: A = the gene sweep, B = genes selected
+FLAGS = ["fused_path_short", "fused_solver_error"]
+
+def drop_failed(x):  #failed fits count as missing
+    bad = np.zeros(len(x), bool)
+    for f in FLAGS:
+        if f in x: bad |= x[f].astype(str).str.upper().isin(["TRUE", "1"]).values
+    x.loc[bad, [k for k, _, _ in METRICS]] = np.nan
+    return x.drop(columns=[f for f in FLAGS if f in x])
 
 #500-gene cells: main lattice, rescued cells replaced by the rescue run (D-calibration set missing there)
 def main_with_rescue(results_dir, code):
-    cols = ["subset_id"] + KEYS + [k for k, _, _ in METRICS]
-    m = pd.read_csv(os.path.join(results_dir, f"{code}_results.csv"), usecols=cols)
+    cols = ["subset_id"] + KEYS + [k for k, _, _ in METRICS] + FLAGS
+    m = pd.read_csv(os.path.join(results_dir, f"{code}_results.csv"), usecols=cols, low_memory=False)
     f = os.path.join(results_dir, f"{code}_rescue.csv")
     if os.path.exists(f):
         r = pd.read_csv(f, usecols=["subset_id", "repeat_id", "fold", "delta_c", "delta_ibs", "n_genes"])
@@ -29,8 +39,9 @@ def main_with_rescue(results_dir, code):
         hit = m["_merge"] == "both"
         m.loc[hit, "delta_c"] = m.loc[hit, "rc"]; m.loc[hit, "delta_ibs"] = m.loc[hit, "ri"]
         m.loc[hit, "fused_n_genes"] = m.loc[hit, "rg"]; m.loc[hit, "delta_dcal"] = np.nan  #not recomputed by the rescue
+        m.loc[hit, FLAGS] = False  #the rescue fit replaces the failed one
         m = m.drop(columns=["rc", "ri", "rg", "_merge"])
-    return m.drop(columns="subset_id")
+    return drop_failed(m.drop(columns="subset_id"))
 
 #per-subset values for every cancer, metric and setting, plus the cells dropped because a setting failed
 def collect(results_dir):
@@ -41,9 +52,10 @@ def collect(results_dir):
         m = None
         for lab, _, suf in SETTINGS:
             if suf == "MAIN": x = main_with_rescue(results_dir, code)
-            else: x = pd.read_csv(os.path.join(results_dir, f"{code}{suf}_results.csv"), usecols=KEYS + [k for k, _, _ in METRICS])
+            else: x = drop_failed(pd.read_csv(os.path.join(results_dir, f"{code}{suf}_results.csv"), usecols=lambda c: c in KEYS + [k for k, _, _ in METRICS] + FLAGS, low_memory=False))
             x = x.rename(columns={k: f"{k}|{lab}" for k, _, _ in METRICS})
             m = x if m is None else m.merge(x, on=KEYS)  #inner join keeps only the robustness cells
+        m = m[m.variables != "(omics_only)"]  #RNA-only model left out (see the top of this file)
         have = [lab for lab, _, _ in SETTINGS]
         ok = m[[f"delta_c|{lab}" for lab in have]].notna().all(axis=1)  #cells that ran in every setting
         dropped[code] = (int((~ok).sum()), len(m))

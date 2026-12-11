@@ -67,7 +67,7 @@ source("scripts/run_rescue_kirc.R")  # KIRC
 source("scripts/rebuild_summaries.R"); rebuild_summaries()
 ```
 
-Writes `<CANCER>_rescue.csv` and rebuilds the summaries with the rescued fits; the `_norescue` files are the sensitivity analysis.
+Writes `<CANCER>_rescue.csv` and rebuilds the summaries with the rescued fits; the `_norescue` files are the sensitivity analysis. The paper's TCGA main lattice was run with glmnet only (equivalent to `FUSED_FALLBACK <- FALSE` in `R/models.R`), and failed cells were then refitted by this rescue step; the external cohorts were run with the in-run fallback, the current default.
 
 ### Secondary analyses
 

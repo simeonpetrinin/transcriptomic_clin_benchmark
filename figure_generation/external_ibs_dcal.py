@@ -17,10 +17,13 @@ COHORTS = [("GSE39582", "COAD"), ("GSE68465", "LUAD"), ("GSE65858", "HNSC"), ("G
            ("GSE84437", "STAD"), ("BEATAML", "LAML"), ("GSE14520", "LIHC"), ("CGGA_LGG", "LGG"), ("CGGA_GBM", "GBM"),
            ("METABRIC", "BRCA")]
 fl = lambda x: x.astype(str).str.upper().eq("TRUE")
+DROP = {"GSE13507": "invasiveness"}  #as in fig7.py: subsets containing this variable (which nearly duplicates T) are left out
+MINUS = lambda s: s.replace("-", "\u2212")  #printed numbers use the true minus sign (U+2212)
 INK, LINE, PT = "#222222", "#8A8A8A", "#2B6CB0"
 
 def subsets(c):
     d = pd.read_csv(os.path.join(RES, f"{c}_results.csv"), low_memory=False)
+    if c in DROP: d = d[~d.variables.astype(str).str.split("+").apply(lambda v: DROP[c] in v)]
     bad = fl(d.fused_path_short) | fl(d.fused_solver_error) | d.delta_c.isna() | fl(d.is_anchor)
     return d[~bad].groupby("subset_id")[["ibs_clin", "ibs_fused", "dcal_clin", "dcal_fused"]].mean()
 
@@ -38,7 +41,7 @@ for metric, label, lower in [("ibs", "IBS", True), ("dcal", "D-calibration (χ²
         if len(x) > 2 and np.ptp(x) > 0:
             b = np.polyfit(x, y, 1); xx = np.array([x.min(), x.max()])
             ax.plot(xx, b[1] + b[0] * xx, color=INK, lw=0.9, zorder=3)
-            ax.text(0.04, 0.95, f"slope {b[0]:.2f}\n{len(x)} subsets", transform=ax.transAxes, va="top", fontsize=6, color=INK)
+            ax.text(0.04, 0.95, MINUS(f"slope {b[0]:.2f}") + f"\n{len(x)} subsets", transform=ax.transAxes, va="top", fontsize=6, color=INK)
         ax.set_xlim(lo - pad, hi + pad); ax.set_ylim(lo - pad, hi + pad)
         if metric == "dcal" and hi / lo > 8:
             ax.set_xscale("log"); ax.set_yscale("log"); ax.set_xlim(lo * 0.9, hi * 1.1); ax.set_ylim(lo * 0.9, hi * 1.1)

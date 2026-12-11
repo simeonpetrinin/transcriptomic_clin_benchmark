@@ -1,6 +1,6 @@
 #Figure 2: does RNA add to the clinical model? (IPF-LASSO, rescued results)
 #A mean lift over the best baseline picked inside each training fold, 90% Nadeau-Bengio interval; B the same lifts fold by fold
-#C RNA vs the strongest clinical variable, each added last; D genes kept per fit by IPF-LASSO, offset and RNA alone
+#C RNA vs the strongest clinical variable, both measured against the full clinical model (variable removed, RNA added); D genes kept per fit by IPF-LASSO, offset and RNA alone
 #Usage, from the project root: python figure_generation/fig2.py --results-dir results --out-dir figures
 import argparse, os
 import numpy as np
@@ -70,8 +70,8 @@ def panel_b(ax, D, order):  #spread of the fold-level lifts behind panel A
     legend(ax, [Line2D([], [], marker="o", ls="", markersize=4, color=SPREAD, label="one fold"),
                 Line2D([], [], color=INK, marker="|", ls="", markersize=9, label="median")], 2)
 
-def panel_c(ax, D, order):  #RNA vs the strongest clinical variable, both added last
-    n = len(order); base(ax, n, "Gain in Uno's C when added to everything else")
+def panel_c(ax, D, order):  #RNA vs the strongest clinical variable: C(full clinical) - C(full clinical without it), against C(full clinical + RNA) - C(full clinical)
+    n = len(order); base(ax, n, "Gain in Uno's C")
     for i, c in enumerate(order):
         g = D[c]["last"]; rna = D[c]["full"][0]; tv, tval = g.index[0], g.iloc[0]
         ax.scatter(g.values[1:], [i] * (len(g) - 1), marker="|", s=40, color="#bdbbb3", lw=1, zorder=1)
@@ -79,7 +79,7 @@ def panel_c(ax, D, order):  #RNA vs the strongest clinical variable, both added 
         ax.scatter([tval], [i], s=34, color=CLIN, zorder=3); ax.scatter([rna], [i], s=46, marker="D", color=RNA, edgecolor=INK, lw=0.6, zorder=4)
         ax.annotate(tv, (max(tval, rna), i), xytext=(6, 0), textcoords="offset points", va="center", fontsize=FS(7), color=CLIN)  #label right of both marks
     ax.set_xlim(right=max(D[x]["last"].iloc[0] for x in order) + 0.035)
-    title(ax, "C", "RNA vs the strongest clinical variable", "each added last to all other inputs")
+    title(ax, "C", "RNA vs the strongest clinical variable", "vs the full clinical model: variable removed, RNA added")
     legend(ax, [Line2D([], [], marker="D", ls="", color=RNA, markeredgecolor=INK, label="RNA"),
                 Line2D([], [], marker="o", ls="", color=CLIN, label="strongest clinical variable"),
                 Line2D([], [], marker="|", ls="", color="#bdbbb3", markersize=9, label="other clinical variables")], 3)

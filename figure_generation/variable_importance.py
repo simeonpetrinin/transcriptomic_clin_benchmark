@@ -21,6 +21,7 @@ ADDITIVE = np.array(matplotlib.colors.to_rgba("#3f9e8f"))  #pairs with the inter
 
 #value-suppressing colour: full colour when the interval is clear of 0, washed towards grey when it can't tell,
 #light grey (variables) or teal (pairs) when the whole interval is inside +-MARGIN
+MINUS = lambda s: s.replace("-", "\u2212")  #printed numbers use the true minus sign (U+2212), as the journal requires
 def vsup(rgba, box, pair=False):
     rgba = np.array(rgba)
     if box in ("above", "below"): return rgba
@@ -231,11 +232,11 @@ def draw_grid(fig, ax, R, game, title, fmt, unit, shared, order_c, order_v, Bv=N
             if np.isnan(M[i, j]): continue
             strong = box.get((i, j), "above") in ("above", "below")
             dark = strong and min(abs(M[i, j]) / lim, 1) > 0.55
-            ax.text(j, i, fmt(M[i, j]), ha="center", va="center", fontsize=7 * fs, color="white" if dark else (INK if strong else INK2),
+            ax.text(j, i, MINUS(fmt(M[i, j])), ha="center", va="center", fontsize=7 * fs, color="white" if dark else (INK if strong else INK2),
                     fontweight="bold" if strong else "normal")
     for i in range(M.shape[0]):  #pan-cancer median and the number of cancers with the variable
         if np.isfinite(M[i]).any():
-            ax.text(len(order_c) - 0.3, i, f"{fmt(np.nanmedian(M[i]))}  (n={int(np.isfinite(M[i]).sum())})", va="center", fontsize=7 * fs, color=INK, ha="left")
+            ax.text(len(order_c) - 0.3, i, f"{MINUS(fmt(np.nanmedian(M[i])))}  (n={int(np.isfinite(M[i]).sum())})", va="center", fontsize=7 * fs, color=INK, ha="left")
     ax.text(len(order_c) - 0.3, -0.9, "median", fontsize=7.5 * fs, color=INK2, ha="left")
     ax.axhline(len(order_v) - 0.5, color=INK2, lw=0.8 * fs)
     ax.set_xticks(range(len(order_c))); ax.set_xticklabels(order_c, rotation=90, fontsize=8 * fs, color=INK)

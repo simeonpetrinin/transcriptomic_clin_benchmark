@@ -21,6 +21,7 @@ PAIRS = [('GSE68465', 'LUAD'), ('GSE39582', 'COAD'), ('GSE84437', 'STAD'), ('GSE
 DROP = {'GSE13507': 'invasiveness'}  #variable not in the cohort's final set: subsets containing it are left out
 DELTA = 0.01  #fixed equivalence margin
 B = 1000; rng = np.random.default_rng(20261011)
+MINUS = lambda s: s.replace("-", "\u2212")  #printed numbers use the true minus sign (U+2212), as the journal requires
 J, O, G = '#c0304f', '#8e5bb5', '#1a8a3c'
 
 def crossing(a, b, lo, hi):  #x where the line meets y = x, NaN if outside [lo, hi] or parallel
@@ -126,7 +127,7 @@ cb.set_label('clinical variables in the baseline', fontsize=5.8, labelpad=1); cb
 #Panel B
 ax = fig.add_subplot(gs[NROW, :]); ax.axis('off')
 ax.text(-0.075, 0.97, 'B', transform=ax.transAxes, fontsize=10, fontweight='bold')
-cells = [[tc, ext, ', '.join(lifts[ext][5]), str(len(lifts[ext][0])), f'{lifts[ext][3]:.2f}', f'{lifts[ext][4]:.2f}'] for ext, tc in PAIRS]
+cells = [[tc, ext, ', '.join(lifts[ext][5]), str(len(lifts[ext][0])), MINUS(f'{lifts[ext][3]:.2f}'), MINUS(f'{lifts[ext][4]:.2f}')] for ext, tc in PAIRS]
 tb = ax.table(cellText=cells, colLabels=['TCGA', 'external', 'shared variables', 'matched subsets', 'Spearman ρ', 'Pearson r'],
               colWidths=[0.07, 0.12, 0.43, 0.13, 0.11, 0.1], loc='upper center', cellLoc='center')
 tb.auto_set_font_size(False); tb.set_fontsize(6); tb.scale(1, 0.95)

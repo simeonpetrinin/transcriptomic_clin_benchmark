@@ -21,6 +21,7 @@ NO_ICI = {"BRCA", "KIRC", "KIRP", "UCEC"}  #their ICI files hold the old truncat
 ARMS = [("fused", "IPF-Lasso\n(main)"), ("offset", "offset"), ("ridge", "IPF-ridge"), ("score", "RNA score"),
         ("coxboost", "CoxBoost"), ("blockforest_2000", "blockForest\n(vs clinical RSF)")]
 INK, MUTED = "#222222", "#666666"
+MINUS = lambda s: s.replace("-", "\u2212")  #printed numbers use the true minus sign (U+2212), as the journal requires
 fl = lambda x: x.astype(str).str.upper().eq("TRUE")
 
 
@@ -115,7 +116,7 @@ lim = np.nanmax(np.abs(M))
 axA.imshow(M, cmap=gold_violet, norm=TwoSlopeNorm(0, -lim, lim), aspect="auto")
 for i in range(M.shape[0]):
     for j in range(M.shape[1]):
-        axA.text(j, i, f"{M[i, j]:.1f}", ha="center", va="center", fontsize=FS["cell"], color=INK)
+        axA.text(j, i, MINUS(f"{M[i, j]:.1f}"), ha="center", va="center", fontsize=FS["cell"], color=INK)
 axA.set_xticks(range(len(ARMS))); axA.set_xticklabels([l for _, l in ARMS], fontsize=FS["tick"] - 0.5, rotation=90, va="bottom", linespacing=1.0)
 axA.set_yticks(range(len(order))); axA.set_yticklabels([f"{c} ({int(A.loc[c, 'n'])})" for c in order], fontsize=FS["tick"])
 axA.xaxis.tick_top(); axA.tick_params(length=0, pad=2)
@@ -130,7 +131,7 @@ axB.imshow(Mb, cmap=greens, norm=Normalize(-0.2, 1), aspect="auto")
 for i in range(Mb.shape[0]):
     for j in range(Mb.shape[1]):
         v = Mb[i, j]
-        axB.text(j, i, "–" if np.isnan(v) else f"{v:.2f}", ha="center", va="center", fontsize=FS["cell"],
+        axB.text(j, i, "–" if np.isnan(v) else MINUS(f"{v:.2f}"), ha="center", va="center", fontsize=FS["cell"],
                  color="white" if v > 0.6 else INK)
 axB.set_xticks(range(len(ARMS) - 1)); axB.set_xticklabels([l for _, l in ARMS[1:]], fontsize=FS["tick"] - 0.5, rotation=90, va="bottom", linespacing=1.0)
 axB.set_yticks(range(len(order))); axB.set_yticklabels(order, fontsize=FS["tick"])
@@ -151,7 +152,7 @@ for i, a in enumerate(MET):
         txt[(i, j)] = f"{med:.2f}\n[{lo:.2f} to {hi:.2f}]" + (f"\nn = {n}" if n < len(CANCERS) else "")
 axC.imshow(np.ma.masked_invalid(cell), cmap=blues, norm=Normalize(0, 1), aspect="auto")
 for (i, j), t in txt.items():
-    axC.text(j, i, t, ha="center", va="center", fontsize=FS["cellC"], color="white" if cell[i, j] > 0.6 else INK, linespacing=1.15)
+    axC.text(j, i, MINUS(t), ha="center", va="center", fontsize=FS["cellC"], color="white" if cell[i, j] > 0.6 else INK, linespacing=1.15)
     if i == j:
         axC.add_patch(plt.Rectangle((j - 0.5, i - 0.5), 1, 1, fill=False, lw=1.2, ec=INK))
 axC.set_xticks(range(k)); axC.set_xticklabels(MLAB, fontsize=FS["tick"] + 0.5)
