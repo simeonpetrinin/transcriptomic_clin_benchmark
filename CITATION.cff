@@ -1,6 +1,6 @@
 cff-version: 1.2.0
 message: "If you use this code, please cite it as below."
-title: "Code for: How Much Do Transcriptomic Data Add to Routine Clinical Prognostic Factors? A Pan-Cancer Evaluation Across Every Clinical Baseline"
+title: "Code for: How Much Do Transcriptomic Data Add to Routine Clinical Prognostic Factors? A Pan-Cancer Evaluation Across All Combinations of Prespecified Clinical Variables"
 authors:
   - family-names: Petrinin
     given-names: Simeon
@@ -8,8 +8,9 @@ authors:
   - family-names: Baev
     given-names: Momchil
     affiliation: New Bulgarian University
-version: "2.3"
-date-released: "2026-11-02"
+version: "2.4"
+date-released: "2026-12-12"
+doi: "10.5281/zenodo.25107028"
 license: MIT
 repository-code: "https://github.com/simeonpetrinin/transcriptomic_clin_benchmark"
 keywords:
